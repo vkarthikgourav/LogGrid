@@ -1,15 +1,10 @@
-2026-12-27 20:30:15 INFO Server started
-2026-12-27 20:30:20 ERROR Database connection failed
-2026-12-27 20:30:25 WARN High memory usage
-2026-12-27 20:30:30 INFO Request processed
-2026-12-27 21:00:00 INFO New log received
-2026-12-27 23:00:00 INFO Test one
-2026-12-27 23:00:01 INFO Test two
-2026-12-27 23:00:02 INFO Test three
-2026-12-27 23:10:01 INFO Batch test 1
-2026-12-27 23:10:02 INFO Batch test 2
-2026-12-27 23:10:03 INFO Batch test 3
-2026-12-27 23:10:04 INFO Batch test 4
-2026-12-27 23:10:05 INFO Batch test 5
-2026-12-27 23:10:06 INFO Batch test 6
-2026-12-29 19:30:00 INFO gRPC connection test
+2026-12-29 22:30:00 INFO Batch test 1
+2026-12-29 22:30:00 INFO Batch test 2
+2026-12-29 22:30:00 INFO Batch test 3
+2026-12-29 22:30:00 INFO Batch test 4
+2026-12-29 22:30:00 INFO Batch test 5
+2026-12-29 22:30:00 INFO Batch test 6
+2026-12-29 22:30:00 INFO Batch test 7
+2026-12-29 22:30:00 INFO Batch test 8
+2026-12-29 22:30:00 INFO Batch test 9
+2026-12-29 22:30:00 INFO Batch test 10
