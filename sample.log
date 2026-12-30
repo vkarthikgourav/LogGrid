@@ -8,3 +8,9 @@
 2026-12-29 22:30:00 INFO Batch test 8
 2026-12-29 22:30:00 INFO Batch test 9
 2026-12-29 22:30:00 INFO Batch test 10
+2026-12-30 12:00:00 INFO Shutdown test 1
+2026-12-30 12:00:00 INFO Shutdown test 2
+2026-12-30 12:00:00 INFO Shutdown test 3
+2026-12-30 12:00:00 INFO Shutdown test 4
+2026-12-30 12:00:00 INFO Shutdown test 5
+2026-12-30 19:30:00 ERROR Retry test log

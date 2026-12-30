@@ -3,6 +3,9 @@ package main
 import (
 	"context"
 	"log"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/vkarthikgourav/distributed-log-system/internal/collector"
@@ -15,6 +18,14 @@ func main() {
 
 	log.Println("Starting LogGrid Agent")
 
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
+
+	defer stop()
+
 	client, err := transport.NewLogClient("localhost:50051")
 
 	if err != nil {
@@ -25,7 +36,11 @@ func main() {
 	jobs := make(chan string, 100)
 	logEntries := make(chan *logpb.LogEntry, 100)
 
+	batcherDone := make(chan struct{})
+
 	go func() {
+		defer close(batcherDone)
+
 		const batchSize = 10
 
 		ticker := time.NewTicker(2 * time.Second)
@@ -38,27 +53,31 @@ func main() {
 				return
 			}
 
-			ctx, cancel := context.WithTimeout(
+			sendCtx, cancel := context.WithTimeout(
 				context.Background(),
-				5*time.Second,
+				20*time.Second,
 			)
 
-			err := client.SendLogs(ctx, batch)
+			err := client.SendLogsWithRetry(sendCtx, batch)
 			cancel()
 
 			if err != nil {
-				log.Println("Failed to send batch:", err)
-			} else {
-				log.Printf("Sent batch of %d logs", len(batch))
+				log.Println("Batch sending failed; retaining batch for retry", err)
+				return
 			}
 
+			log.Printf("Successfully sent batch of %d logs", len(batch))
 			batch = make([]*logpb.LogEntry, 0, batchSize)
 
 		}
 
 		for {
 			select {
-			case entry := <-logEntries:
+			case entry, ok := <-logEntries:
+				if !ok {
+					flush()
+					return
+				}
 				batch = append(batch, entry)
 
 				if len(batch) >= batchSize {
@@ -71,7 +90,7 @@ func main() {
 		}
 	}()
 
-	processor.StartWorkers(3, jobs, func(line string) {
+	workersDone := processor.StartWorkers(3, jobs, func(line string) {
 		entry, err := collector.ParseLine(line)
 
 		if err != nil {
@@ -89,13 +108,24 @@ func main() {
 	})
 
 	err = collector.WatchLogFile(
+		ctx,
 		"sample.log",
 		time.Second,
 		func(line string) {
 			jobs <- line
 		},
 	)
+
 	if err != nil {
-		log.Fatal(err)
+		log.Println("Log watcher stopped: ", err)
 	}
+
+	close(jobs)
+	workersDone.Wait()
+
+	close(logEntries)
+
+	<-batcherDone
+
+	log.Println("LogGrid Agent shut down gracefully")
 }

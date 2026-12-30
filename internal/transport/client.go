@@ -2,10 +2,11 @@ package transport
 
 import (
 	"context"
-
 	logpb "github.com/vkarthikgourav/distributed-log-system/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"log"
+	"time"
 )
 
 type LogClient struct {
@@ -46,6 +47,42 @@ func (c *LogClient) SendLogs(ctx context.Context, entries []*logpb.LogEntry) err
 
 	_, err = stream.CloseAndRecv()
 	return err
+}
+
+func (c *LogClient) SendLogsWithRetry(ctx context.Context, entries []*logpb.LogEntry) error {
+	maxAttempts := 3
+	var err error
+
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		sendCtx, cancel := context.WithTimeout(
+			ctx,
+			5*time.Second,
+		)
+
+		err = c.SendLogs(sendCtx, entries)
+		cancel()
+
+		if err == nil {
+			return nil
+		}
+		log.Printf("Batch attempt %d failed: %v", attempt, err)
+
+		if attempt < maxAttempts {
+			delay := time.Duration(1<<(attempt-1)) * time.Second
+			timer := time.NewTimer(delay)
+
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return ctx.Err()
+
+			case <-timer.C:
+			}
+		}
+	}
+
+	return err
+
 }
 
 func (c *LogClient) Close() error {
