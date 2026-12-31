@@ -8,6 +8,10 @@ message LogEntry{
     string timestamp = 1;
     string level = 2;
     string message = 3;
+
+    string machine_id=4;
+    string application_id=5;
+    string file_path=6;
 }
 
 message LogResponse {

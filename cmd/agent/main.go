@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"log"
 	"os"
 	"os/signal"
@@ -16,6 +17,25 @@ import (
 
 func main() {
 
+	hostname, err := os.Hostname()
+
+	if err != nil {
+		log.Fatal("Unable to get hostname: ", err)
+	}
+
+	machineID := flag.String("machine", hostname, "Machine identifier")
+	applicationID := flag.String("app", "default-app", "Application identifier")
+	logFile := flag.String("file", "sample.log", "Path to log file")
+	serverAdress := flag.String("server", "locahost:50051", "Central server address")
+
+	flag.Parse()
+
+	log.Println("Starting LogGrid Agent")
+	log.Println("Machine:", *machineID)
+	log.Println("Application: ", *applicationID)
+	log.Println("Log file: ", *logFile)
+	log.Println("Server: ", *serverAdress)
+
 	log.Println("Starting LogGrid Agent")
 
 	ctx, stop := signal.NotifyContext(
@@ -26,7 +46,7 @@ func main() {
 
 	defer stop()
 
-	client, err := transport.NewLogClient("localhost:50051")
+	client, err := transport.NewLogClient(*serverAdress)
 
 	if err != nil {
 		log.Fatal(err)
@@ -99,9 +119,12 @@ func main() {
 		}
 
 		protoEntry := &logpb.LogEntry{
-			Timestamp: entry.Timestamp,
-			Level:     entry.Level,
-			Message:   entry.Message,
+			Timestamp:     entry.Timestamp,
+			Level:         entry.Level,
+			Message:       entry.Message,
+			MachineId:     *machineID,
+			ApplicationId: *applicationID,
+			FilePath:      *logFile,
 		}
 
 		logEntries <- protoEntry
@@ -109,7 +132,7 @@ func main() {
 
 	err = collector.WatchLogFile(
 		ctx,
-		"sample.log",
+		*logFile,
 		time.Second,
 		func(line string) {
 			jobs <- line
