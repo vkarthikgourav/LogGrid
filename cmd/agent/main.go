@@ -26,7 +26,7 @@ func main() {
 	machineID := flag.String("machine", hostname, "Machine identifier")
 	applicationID := flag.String("app", "default-app", "Application identifier")
 	logFile := flag.String("file", "sample.log", "Path to log file")
-	serverAdress := flag.String("server", "locahost:50051", "Central server address")
+	serverAdress := flag.String("server", "localhost:50051", "Central server address")
 
 	flag.Parse()
 
@@ -35,8 +35,6 @@ func main() {
 	log.Println("Application: ", *applicationID)
 	log.Println("Log file: ", *logFile)
 	log.Println("Server: ", *serverAdress)
-
-	log.Println("Starting LogGrid Agent")
 
 	ctx, stop := signal.NotifyContext(
 		context.Background(),

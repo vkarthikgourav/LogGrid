@@ -36,6 +36,10 @@ func (s *LogServer) SendLogs(
 			return err
 		}
 
+		if entry == nil {
+			continue
+		}
+
 		log.Printf("[Machine: %s] [Application: %s] [File: %s] [%s] %s: %s",
 			entry.GetMachineId(),
 			entry.GetApplicationId(),

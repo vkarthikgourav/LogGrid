@@ -2,11 +2,12 @@ package transport
 
 import (
 	"context"
+	"log"
+	"time"
+
 	logpb "github.com/vkarthikgourav/distributed-log-system/proto"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
-	"log"
-	"time"
 )
 
 type LogClient struct {
